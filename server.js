@@ -80,7 +80,10 @@ function getDistance(lat1, lon1, lat2, lon2) {
  *         description: Invalid input
  */
 app.post("/addSchool", (req, res) => {
-    const { name, address, latitude, longitude } = req.body;
+    let { name, address, latitude, longitude } = req.body;
+
+    name = name?.trim();
+    address = address?.trim();
 
     if (!name || !address || latitude == null || longitude == null) {
         return res.status(400).json({ message: "All fields are required" });
@@ -98,15 +101,26 @@ app.post("/addSchool", (req, res) => {
         return res.status(400).json({ message: "Longitude must be between -180 and 180" });
     }
 
-    const sql =
-        "INSERT INTO schools (name, address, latitude, longitude) VALUES (?, ?, ?, ?)";
+    const sql = `
+        INSERT INTO schools (name, address, latitude, longitude) 
+        VALUES (?, ?, ?, ?)
+    `;
 
     db.query(sql, [name, address, latitude, longitude], (err, result) => {
         if (err) {
+            if (err.code === "ER_DUP_ENTRY") {
+                return res.status(409).json({
+                    message: "School already exists"
+                });
+            }
+
             return res.status(500).json({ error: err.message });
         }
 
-        res.status(201).json({ message: "School added successfully" });
+        res.status(201).json({
+            message: "School added successfully ✅",
+            id: result.insertId
+        });
     });
 });
 

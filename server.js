@@ -1,3 +1,5 @@
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsDoc = require("swagger-jsdoc");
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -7,6 +9,25 @@ const db = require("./db");
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+const options = {
+    definition: {
+        openapi: "3.0.0",
+        info: {
+            title: "School API",
+            version: "1.0.0",
+            description: "API for managing schools with location-based sorting",
+        },
+        servers: [
+            {
+                url: "https://school-api-ilbk.onrender.com",
+            },
+        ],
+    },
+    apis: ["./server.js"],
+};
+
+const swaggerSpec = swaggerJsDoc(options);
 
 function getDistance(lat1, lon1, lat2, lon2) {
     const R = 6371;
@@ -26,6 +47,38 @@ function getDistance(lat1, lon1, lat2, lon2) {
     return R * c;
 }
 
+/**
+ * @swagger
+ * /addSchool:
+ *   post:
+ *     summary: Add a new school
+ *     description: Adds a school with name, address, latitude, and longitude
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - address
+ *               - latitude
+ *               - longitude
+ *             properties:
+ *               name:
+ *                 type: string
+ *               address:
+ *                 type: string
+ *               latitude:
+ *                 type: number
+ *               longitude:
+ *                 type: number
+ *     responses:
+ *       200:
+ *         description: School added successfully
+ *       400:
+ *         description: Invalid input
+ */
 app.post("/addSchool", (req, res) => {
     const { name, address, latitude, longitude } = req.body;
 
@@ -57,6 +110,29 @@ app.post("/addSchool", (req, res) => {
     });
 });
 
+/**
+ * @swagger
+ * /listSchools:
+ *   get:
+ *     summary: Get schools sorted by distance
+ *     description: Returns list of schools sorted based on proximity to user location
+ *     parameters:
+ *       - in: query
+ *         name: latitude
+ *         required: true
+ *         schema:
+ *           type: number
+ *       - in: query
+ *         name: longitude
+ *         required: true
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: List of schools sorted by distance
+ *       400:
+ *         description: Missing parameters
+ */
 app.get("/listSchools", (req, res) => {
     const { latitude, longitude } = req.query;
 
@@ -99,6 +175,8 @@ app.get("/listSchools", (req, res) => {
         res.json(schoolsWithDistance);
     });
 });
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.listen(process.env.PORT, () => {
     console.log(`🚀 Server running on port ${process.env.PORT}`);

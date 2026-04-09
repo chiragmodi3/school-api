@@ -29,6 +29,14 @@ school-api/
 ├── package.json
 └── README.md
 
+## 🌐 Live Deployment
+
+### 🔗 Live API Base URL:
+https://school-api-ilbk.onrender.com
+
+### 📘 Swagger API Docs:
+https://school-api-ilbk.onrender.com/api-docs
+
 ## ⚙️ Setup Instructions
 
 ### 1. Clone Repository
